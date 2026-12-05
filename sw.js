@@ -1,4 +1,4 @@
-const CACHE_NAME = 'important-events-cache-v1';
+const CACHE_NAME = 'important-events-cache-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -24,10 +24,17 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// 网络优先：有网时总是用最新版本，并更新缓存；离线时才回退到缓存，
+// 这样每次发布新版本，用户刷新就能拿到最新内容，而不会被旧缓存卡住。
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      return cached || fetch(event.request).catch(() => cached);
-    })
+    fetch(event.request)
+      .then((response) => {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
