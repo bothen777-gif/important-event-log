@@ -44,6 +44,14 @@ jobs:
           fi
           ls -la "$ANDROID_HOME/cmdline-tools/latest/bin" || true
 
+          # bubblewrap's AndroidSdkTools.validatePath() requires $ANDROID_HOME/tools
+          # or $ANDROID_HOME/bin to exist directly (not just cmdline-tools/latest/bin).
+          if [ ! -e "$ANDROID_HOME/bin" ] && [ ! -e "$ANDROID_HOME/tools" ]; then
+            ln -s "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/bin"
+            echo "Symlinked $ANDROID_HOME/bin -> cmdline-tools/latest/bin"
+          fi
+          ls -la "$ANDROID_HOME/bin" || true
+
           mkdir -p "$HOME/.bubblewrap"
           cat > "$HOME/.bubblewrap/config.json" <<EOF
           {
