@@ -113,6 +113,18 @@ jobs:
           }
           EOF
 
+      - name: 等待网页版（GitHub Pages）发布完成
+        run: |
+          # 打包时要从网页版下载图标，Pages 部署比这里慢时会 404，所以先等它上线
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "https://bothen777-gif.github.io/important-event-log/icons/icon-512.png?t=$(date +%s)")
+            echo "第 $i 次检查：HTTP $code"
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 10
+          done
+          echo "等待网页版上线超时"
+          exit 1
+
       - name: 生成安卓工程 (非交互)
         run: node scripts/generate-twa.js android-twa
 
