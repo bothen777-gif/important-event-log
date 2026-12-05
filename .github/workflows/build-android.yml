@@ -121,7 +121,7 @@ jobs:
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ env.KEYSTORE_PASSWORD }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ env.KEY_PASSWORD }}
-        run: bubblewrap build --skipPwaValidation
+        run: printf 'n\n' | bubblewrap build --skipPwaValidation
 
       - name: 查找生成的 APK
         working-directory: android-twa
