@@ -127,12 +127,23 @@ jobs:
         working-directory: android-twa
         run: |
           find . -maxdepth 2 -iname "*.apk" -o -iname "*.aab" | tee /tmp/apk-list.txt
-          APK=$(find . -maxdepth 2 -iname "*signed*.apk" | head -n1)
+          # 注意："unsigned" 本身也包含 "signed" 这个子串，所以不能用 *signed*.apk 匹配，
+          # 必须先排除带 unsigned 的文件，否则可能意外选中未签名的 APK，导致安装时解析失败。
+          APK=$(find . -maxdepth 2 -iname "*.apk" ! -iname "*unsigned*" | head -n1)
           if [ -z "$APK" ]; then
             APK=$(find . -maxdepth 2 -iname "*.apk" | head -n1)
           fi
           echo "APK_PATH=android-twa/$(basename "$APK")" >> "$GITHUB_ENV"
           cp "$APK" ../important-event-log.apk
+
+      - name: 验证 APK 确实已签名
+        run: |
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n1)
+          if [ -z "$APKSIGNER" ]; then
+            echo "找不到 apksigner，跳过验证（不应发生）"
+            exit 1
+          fi
+          "$APKSIGNER" verify --print-certs important-event-log.apk
 
       - name: 发布最新版安装包
         env:
