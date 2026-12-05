@@ -98,6 +98,15 @@ function deleteEvent(id) {
   render();
 }
 
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function formatTime(t) {
   if (!t) return '';
   const d = new Date(t);
