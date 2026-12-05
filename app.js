@@ -49,9 +49,7 @@ function openSheet(event) {
     editingId = null;
     sheetTitle.textContent = '新建事件';
     inputName.value = '';
-    const now = new Date();
-    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-    inputTime.value = now.toISOString().slice(0, 16);
+    inputTime.value = formatTime(new Date().toISOString());
     inputNote.value = '';
   }
   overlay.classList.add('open');
@@ -72,7 +70,7 @@ function saveEvent() {
     return;
   }
   if (!time) {
-    alert('请选择时间');
+    alert('请填写时间');
     return;
   }
 
@@ -119,9 +117,15 @@ function render() {
   });
 
   filtered.sort((a, b) => {
-    const ta = new Date(a.time).getTime() || 0;
-    const tb = new Date(b.time).getTime() || 0;
-    return sortDir === 'asc' ? ta - tb : tb - ta;
+    const ta = new Date(a.time).getTime();
+    const tb = new Date(b.time).getTime();
+    const va = isNaN(ta) ? null : ta;
+    const vb = isNaN(tb) ? null : tb;
+    if (va !== null && vb !== null) return sortDir === 'asc' ? va - vb : vb - va;
+    if (va !== null) return -1; // 能识别的时间排在无法识别的文本前面
+    if (vb !== null) return 1;
+    // 两边都不是标准时间格式时，按文字排序，保证顺序稳定
+    return sortDir === 'asc' ? a.time.localeCompare(b.time) : b.time.localeCompare(a.time);
   });
 
   countLabel.textContent = `共 ${events.length} 条`;
