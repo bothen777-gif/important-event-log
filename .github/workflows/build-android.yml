@@ -31,6 +31,19 @@ jobs:
 
       - name: 配置 bubblewrap 使用现有的 JDK 和 Android SDK
         run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls -la "$ANDROID_HOME" || true
+          echo "--- cmdline-tools ---"
+          ls -la "$ANDROID_HOME/cmdline-tools" || true
+          # Bubblewrap expects cmdline-tools/latest/bin/sdkmanager; some runner images
+          # ship a differently named subfolder, so make sure "latest" exists.
+          if [ ! -d "$ANDROID_HOME/cmdline-tools/latest" ]; then
+            CANDIDATE=$(find "$ANDROID_HOME/cmdline-tools" -maxdepth 1 -mindepth 1 -type d | head -n1)
+            echo "No cmdline-tools/latest found, symlinking from: $CANDIDATE"
+            ln -s "$CANDIDATE" "$ANDROID_HOME/cmdline-tools/latest"
+          fi
+          ls -la "$ANDROID_HOME/cmdline-tools/latest/bin" || true
+
           mkdir -p "$HOME/.bubblewrap"
           cat > "$HOME/.bubblewrap/config.json" <<EOF
           {
