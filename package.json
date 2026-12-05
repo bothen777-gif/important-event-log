@@ -1,0 +1,9 @@
+{
+  "name": "important-event-log-android-build",
+  "private": true,
+  "version": "1.0.0",
+  "description": "CI helper package.json for building the Android TWA wrapper of 重要事件记录",
+  "scripts": {
+    "generate-twa": "node scripts/generate-twa.js android-twa"
+  }
+}
