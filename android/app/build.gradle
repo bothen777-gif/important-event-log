@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'io.github.bothen777_gif.importantevent'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'io.github.bothen777_gif.importantevent'
+        minSdk 24
+        targetSdk 34
+        // 每次自动编译版本号递增，这样可以直接覆盖安装升级
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger() + 100)
+        versionName '2.0.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+    }
+
+    signingConfigs {
+        release {
+            // 固定的签名密钥：保证以后每个版本都能直接覆盖安装，数据不会丢
+            storeFile rootProject.file('release.keystore')
+            storePassword 'eventlog-2026-signing'
+            keyAlias 'eventlog'
+            keyPassword 'eventlog-2026-signing'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

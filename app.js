@@ -280,6 +280,14 @@ $('actionDelete').addEventListener('click', () => {
   });
 });
 
+// 安卓返回键：先关闭最上层的弹窗，返回 true 表示已处理
+window.handleBack = function () {
+  for (const id of ['confirmOverlay', 'actionOverlay', 'catOverlay', 'eventOverlay']) {
+    if ($(id).classList.contains('open')) { closeOverlay(id); return true; }
+  }
+  return false;
+};
+
 // ---------- 启动 ----------
 render();
 
