@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#4f6ef7">
+<title>重要事件记录</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  :root {
+    --primary: #4f6ef7;
+    --primary-dark: #3d57d6;
+    --primary-soft: #eef1ff;
+    --bg: #f4f5f9;
+    --card: #ffffff;
+    --text: #1c1e27;
+    --muted: #8a8d98;
+    --muted2: #b7b9c2;
+    --danger: #e0443e;
+    --border: #e9eaf0;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; overscroll-behavior: none;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--text);
+    -webkit-user-select: none; user-select: none;
+  }
+  input, textarea { -webkit-user-select: text; user-select: text; }
+  button, input, textarea { font-family: inherit; }
+  #app { position: relative; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+
+  /* ---------- 彩色头部 ---------- */
+  .hero {
+    flex-shrink: 0; background: var(--primary); color: #fff;
+    padding: calc(16px + env(safe-area-inset-top)) 0 14px;
+    border-radius: 0 0 22px 22px;
+  }
+  .hero-top { display: flex; align-items: flex-start; justify-content: space-between; padding: 0 18px; }
+  .hero h1 { font-size: 24px; font-weight: 800; margin: 0; letter-spacing: -0.3px; }
+  .hero-sub { font-size: 13px; opacity: .85; margin-top: 3px; }
+  .hero-btn {
+    width: 36px; height: 36px; border-radius: 50%; border: none; background: rgba(255,255,255,.18);
+    color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: transform .12s; flex-shrink: 0;
+  }
+  .hero-btn:active { transform: scale(.88); background: rgba(255,255,255,.3); }
+  .hero-btn svg { width: 18px; height: 18px; }
+
+  .search-box {
+    margin: 14px 18px 0; display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,.16); border-radius: 12px; padding: 0 12px; height: 38px;
+  }
+  .search-box svg { width: 16px; height: 16px; opacity: .8; flex-shrink: 0; }
+  .search-box input {
+    flex: 1; border: none; outline: none; background: transparent; color: #fff; font-size: 14px; min-width: 0;
+  }
+  .search-box input::placeholder { color: rgba(255,255,255,.7); }
+
+  .chips {
+    display: flex; gap: 8px; overflow-x: auto; padding: 14px 18px 2px; scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0; border: none; border-radius: 18px; padding: 7px 14px; font-size: 14px; font-weight: 600;
+    background: rgba(255,255,255,.18); color: #fff; cursor: pointer; white-space: nowrap;
+    display: flex; align-items: center; gap: 6px; transition: transform .12s;
+  }
+  .chip:active { transform: scale(.94); }
+  .chip.active { background: #fff; color: var(--primary); }
+  .chip .chip-count { font-size: 11px; opacity: .75; font-weight: 600; }
+  .chip.add { padding: 7px 11px; }
+  .chip.add svg { width: 15px; height: 15px; }
+
+  /* ---------- 列表区 ---------- */
+  .list-head {
+    flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 18px 8px;
+  }
+  .list-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .list-title span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list-tools { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .tool-btn {
+    border: none; background: var(--card); color: var(--muted); font-size: 12px; font-weight: 600;
+    height: 30px; padding: 0 10px; border-radius: 15px; display: flex; align-items: center; gap: 4px;
+    cursor: pointer; box-shadow: 0 1px 2px rgba(20,20,43,.06);
+  }
+  .tool-btn:active { transform: scale(.94); }
+  .tool-btn svg { width: 14px; height: 14px; }
+  .tool-btn.icon-only { width: 30px; padding: 0; justify-content: center; }
+
+  main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 16px calc(100px + env(safe-area-inset-bottom)); }
+
+  .event-card {
+    background: var(--card); border-radius: 14px; padding: 13px 14px; margin-bottom: 9px;
+    box-shadow: 0 1px 2px rgba(20,20,43,.05); cursor: pointer; transition: transform .12s;
+  }
+  .event-card:active { transform: scale(.98); }
+  .event-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .event-name { font-size: 15.5px; font-weight: 700; word-break: break-word; }
+  .event-cat {
+    flex-shrink: 0; font-size: 11px; font-weight: 600; color: var(--muted);
+    background: #f1f2f6; padding: 2px 8px; border-radius: 8px;
+  }
+  .event-time {
+    display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 12.5px;
+    font-weight: 600; color: var(--primary);
+  }
+  .event-time svg { width: 13px; height: 13px; }
+  .event-note {
+    font-size: 13px; color: var(--muted); margin-top: 5px; white-space: pre-wrap; word-break: break-word;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  .empty { text-align: center; color: var(--muted); padding: 60px 30px 0; font-size: 14px; line-height: 1.6; }
+  .empty-icon {
+    width: 64px; height: 64px; border-radius: 20px; background: var(--primary-soft); color: var(--primary);
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 14px;
+  }
+  .empty-icon svg { width: 30px; height: 30px; }
+  .empty b { display: block; color: var(--text); font-size: 15px; margin-bottom: 4px; }
+
+  .fab {
+    position: absolute; right: 18px; bottom: calc(22px + env(safe-area-inset-bottom));
+    width: 58px; height: 58px; border-radius: 50%; background: var(--primary); color: #fff; border: none;
+    box-shadow: 0 6px 16px rgba(79,110,247,.4); display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: transform .12s; z-index: 5;
+  }
+  .fab:active { transform: scale(.9); background: var(--primary-dark); }
+  .fab svg { width: 26px; height: 26px; }
+
+  /* ---------- 底部弹出面板 ---------- */
+  .overlay {
+    position: absolute; inset: 0; background: rgba(20,20,43,.38); z-index: 60;
+    display: flex; align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .sheet {
+    background: #fff; width: 100%; border-radius: 22px 22px 0 0; max-height: 88vh; overflow-y: auto;
+    padding: 10px 18px calc(18px + env(safe-area-inset-bottom));
+    transform: translateY(100%); transition: transform .28s cubic-bezier(.4,0,.2,1);
+  }
+  .overlay.open .sheet { transform: translateY(0); }
+  .handle { width: 36px; height: 4px; border-radius: 3px; background: #dcdde4; margin: 2px auto 14px; }
+  .sheet h2 { margin: 0 0 16px; font-size: 18px; font-weight: 800; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  .field input[type=text], .field textarea {
+    width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 12px;
+    font-size: 15px; background: #fafbfe; outline: none; color: var(--text);
+  }
+  .field input[type=text]:focus, .field textarea:focus { border-color: var(--primary); background: #fff; }
+  .field textarea { resize: none; min-height: 76px; }
+  .pick-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pick {
+    border: 1.5px solid var(--border); background: #fff; border-radius: 16px; padding: 6px 12px;
+    font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer;
+  }
+  .pick.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+  .sheet-buttons { display: flex; gap: 10px; margin-top: 8px; }
+  .sheet-buttons button {
+    flex: 1; padding: 14px; border-radius: 14px; border: none; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .sheet-buttons button:active { transform: scale(.97); }
+  .btn-ghost { background: #eef0f5; color: var(--text); }
+  .btn-main { background: var(--primary); color: #fff; }
+  .btn-danger-text {
+    width: 100%; margin-top: 10px; background: none; border: none; color: var(--danger);
+    font-size: 14px; font-weight: 600; padding: 10px; cursor: pointer;
+  }
+
+  /* 操作菜单 */
+  .action-wrap { width: 100%; padding: 0 12px calc(12px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .28s cubic-bezier(.4,0,.2,1); }
+  .overlay.open .action-wrap { transform: translateY(0); }
+  .action-group { background: #fff; border-radius: 16px; overflow: hidden; margin-bottom: 8px; }
+  .action-group button {
+    width: 100%; border: none; background: #fff; padding: 16px; font-size: 16px; cursor: pointer;
+    border-bottom: 1px solid var(--border); color: var(--text);
+  }
+  .action-group button:last-child { border-bottom: none; }
+  .action-group button.danger { color: var(--danger); }
+  .action-cancel {
+    width: 100%; border: none; background: #fff; padding: 16px; font-size: 16px; border-radius: 16px;
+    font-weight: 700; color: var(--primary); cursor: pointer;
+  }
+
+  /* 确认弹窗 */
+  .dialog-overlay { align-items: center; justify-content: center; z-index: 70; }
+  .dialog {
+    width: 272px; background: #fff; border-radius: 16px; overflow: hidden; text-align: center;
+    transform: scale(.92); transition: transform .15s;
+  }
+  .dialog-overlay.open .dialog { transform: scale(1); }
+  .dialog-body { padding: 20px 18px 16px; }
+  .dialog-title { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+  .dialog-msg { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+  .dialog-actions { display: flex; border-top: 1px solid var(--border); }
+  .dialog-actions button { flex: 1; border: none; background: #fff; padding: 14px; font-size: 15px; cursor: pointer; }
+  .dialog-actions button + button { border-left: 1px solid var(--border); }
+  .dialog-actions .ok { font-weight: 700; color: var(--danger); }
+
+  .toast {
+    position: absolute; top: calc(16px + env(safe-area-inset-top)); left: 50%; transform: translate(-50%, -20px);
+    background: #2b2d36; color: #fff; font-size: 13.5px; padding: 10px 18px; border-radius: 12px; z-index: 80;
+    opacity: 0; pointer-events: none; transition: all .25s; max-width: 85%; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <h1>重要事件记录</h1>
+        <div class="hero-sub" id="heroSub">共 0 条事件</div>
+      </div>
+    </div>
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3" stroke-linecap="round"/></svg>
+      <input id="searchInput" type="text" placeholder="搜索事件名称或备注">
+    </div>
+    <div class="chips" id="chips"></div>
+  </header>
+
+  <div class="list-head">
+    <div class="list-title" id="listTitle"><span>全部</span></div>
+    <div class="list-tools">
+      <button class="tool-btn" id="sortLabel"></button>
+      <button class="tool-btn icon-only" id="catMenuBtn" aria-label="分类操作">
+        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <main id="list"></main>
+
+  <button class="fab" id="addEventBtn" aria-label="新建事件">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+
+  <!-- 新建 / 编辑事件 -->
+  <div class="overlay" id="eventOverlay">
+    <div class="sheet">
+      <div class="handle"></div>
+      <h2 id="eventSheetTitle">新建事件</h2>
+      <div class="field">
+        <label>事件名称</label>
+        <input id="inputName" type="text" placeholder="例如：信用卡还款">
+      </div>
+      <div class="field">
+        <label>时间</label>
+        <input id="inputTime" type="text" placeholder="例如：每月8号 或 2026-12-25 14:00">
+      </div>
+      <div class="field">
+        <label>备注</label>
+        <textarea id="inputNote" placeholder="补充说明（可选）"></textarea>
+      </div>
+      <div class="field">
+        <label>所属分类</label>
+        <div class="pick-row" id="eventCatPicker"></div>
+      </div>
+      <div class="sheet-buttons">
+        <button class="btn-ghost" id="eventCancelBtn">取消</button>
+        <button class="btn-main" id="eventSaveBtn">保存</button>
+      </div>
+      <button class="btn-danger-text" id="eventDeleteBtn">删除这条事件</button>
+    </div>
+  </div>
+
+  <!-- 新建 / 重命名分类 -->
+  <div class="overlay" id="catOverlay">
+    <div class="sheet">
+      <div class="handle"></div>
+      <h2 id="catSheetTitle">新建分类</h2>
+      <div class="field">
+        <label>分类名称</label>
+        <input id="inputCatName" type="text" placeholder="例如：银行卡">
+      </div>
+      <div class="sheet-buttons">
+        <button class="btn-ghost" id="catCancelBtn">取消</button>
+        <button class="btn-main" id="catSaveBtn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分类操作菜单 -->
+  <div class="overlay" id="actionOverlay">
+    <div class="action-wrap">
+      <div class="action-group">
+        <button id="actionRename">重命名分类</button>
+        <button id="actionDelete" class="danger">删除分类</button>
+      </div>
+      <button class="action-cancel" id="actionCancel">取消</button>
+    </div>
+  </div>
+
+  <!-- 确认弹窗 -->
+  <div class="overlay dialog-overlay" id="confirmOverlay">
+    <div class="dialog">
+      <div class="dialog-body">
+        <div class="dialog-title" id="confirmTitle"></div>
+        <div class="dialog-msg" id="confirmMsg"></div>
+      </div>
+      <div class="dialog-actions">
+        <button id="confirmCancel">取消</button>
+        <button id="confirmOk" class="ok">删除</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
